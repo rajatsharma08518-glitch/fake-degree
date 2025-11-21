@@ -1,0 +1,310 @@
+<!-- acat_full.html - Complete HTML Page for ACAT (Academic Credit Authenticity Tester) Project -->
+<!-- This includes the project overview, features, and interactive web portal. Save as acat_full.html and open in a browser. -->
+<!-- For integration with Flask, use as templates/index.html and render via Flask. API calls assume Flask is running on http://localhost:5000. -->
+<!-- Added QR Scanner functionality using Instascan library for scanning QR codes on degrees. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACAT - Academic Credit Authenticity Tester</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://rawgit.com/schmich/instascan-builds/master/instascan.min.js"></script>
+    <style>
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 50px 0; }
+        .feature-icon { font-size: 3rem; color: #667eea; }
+    </style>
+</head>
+<body>
+    <!-- Hero Section: Project Overview -->
+    <section class="hero">
+        <div class="container text-center">
+            <h1>Academic Credit Authenticity Tester (ACAT)</h1>
+            <p class="lead">A cutting-edge system to digitize, store, and verify academic certificates using OCR, AI, image processing, and blockchain for tamper-proof authenticity.</p>
+            <p>Developed to combat fraud in education by detecting alterations in text (e.g., marks) and graphics (e.g., signatures, photos). Institutions upload documents, generate unique IDs, and employers verify instantly.</p>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <div class="container my-5">
+        <h2 class="text-center mb-4">Key Features</h2>
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">📄</div>
+                <h5>Document Upload & Digitization</h5>
+                <p>Upload PDFs/images; extract text via OCR and graphics via AI for structured data.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">🔍</div>
+                <h5>Tamper Detection</h5>
+                <p>Verify documents by comparing hashes of graphics and text; alert on mismatches (e.g., altered signatures or marks).</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">🔗</div>
+                <h5>Blockchain Security</h5>
+                <p>Immutable storage using hybrid blockchain; generate UIK (Unique ID) and QR codes for quick verification.</p>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">📊</div>
+                <h5>Admin Dashboard</h5>
+                <p>Track usage stats, fraudulent documents, and generate reports for institutions.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">📱</div>
+                <h5>Multi-Platform</h5>
+                <p>Web portal for uploads/verification; mobile app for on-the-go scanning.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">🤖</div>
+                <h5>AI-Powered Parsing</h5>
+                <p>Use NLP to parse unstructured text into standardized JSON for consistency.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operations Flow Diagram (Text-Based Representation) -->
+    <div class="container my-5">
+        <h2 class="text-center mb-4">Operations Flow</h2>
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Upload Process</h5>
+                <ol>
+                    <li>Institution uploads document (PDF/Image).</li>
+                    <li>OCR extracts text; AI parses to JSON.</li>
+                    <li>Image processing isolates graphics (e.g., signatures).</li>
+                    <li>Generate UIK (hash of JSON + graphics) and QR code.</li>
+                    <li>Store immutably in blockchain database.</li>
+                    <li>Automatically verify authenticity and display results.</li>
+                </ol>
+            </div>
+            <div class="col-md-6">
+                <h5>Verification Process</h5>
+                <ol>
+                    <li>Integrated into upload: Extract and compare text/graphics hashes.</li>
+                    <li>Check against stored data; generate alerts if tampered.</li>
+                    <li>Display authenticity status and details alongside upload info.</li>
+                    <li>Admin views stats on fraud cases.</li>
+                </ol>
+            </div>
+        </div>
+        <!-- Simple ASCII Diagram -->
+        <pre class="text-center bg-light p-3">
+Upload → OCR/AI Parsing → Graphics Extraction → UIK/QR Generation → Blockchain Storage → Auto-Verification → Authenticity Report
+        </pre>
+    </div>
+
+    <!-- Software Components -->
+    <div class="container my-5">
+        <h2 class="text-center mb-4">Software Components</h2>
+        <ul class="list-group">
+            <li class="list-group-item"><strong>Frontend:</strong> React.js web portal, React Native mobile app.</li>
+            <li class="list-group-item"><strong>Backend:</strong> Node.js/Python APIs for processing.</li>
+            <li class="list-group-item"><strong>Database:</strong> Hybrid blockchain (IPFS + Ethereum) for immutability.</li>
+            <li class="list-group-item"><strong>Image Processing:</strong> OpenCV for graphics, Tesseract for OCR.</li>
+            <li class="list-group-item"><strong>AI Model:</strong> Hugging Face Transformers for text parsing.</li>
+            <li class="list-group-item"><strong>Security:</strong> JWT auth, AES encryption, tamper-proof hashing.</li>
+        </ul>
+    </div>
+
+    <!-- Interactive Portal (Modified: Upload with Auto-Verification, Result Button, and QR Scanner) -->
+    <div class="container my-5">
+        <h2 class="text-center mb-4">Interactive Portal</h2>
+        <p class="text-center">Use the form below to upload a document or scan a QR code from a degree. Ensure your Flask backend is running.</p>
+
+        <!-- Upload Section (Now Includes Auto-Verification and Result Button) -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5>Upload Document (with Auto-Verification)</h5>
+            </div>
+            <div class="card-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="uploadFile" class="form-label">Select Document (Image or PDF)</label>
+                        <input type="file" class="form-control" id="uploadFile" name="document" accept=".jpg,.png,.pdf" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Upload and Auto-Verify</button>
+                </form>
+                <div id="uploadResult" class="mt-3"></div>
+                <button id="resultButton" class="btn btn-secondary mt-3" style="display: none;">Result</button>
+            </div>
+        </div>
+
+        <!-- QR Scanner Section (New: For Scanning QR Codes on Degrees) -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5>QR Scanner for Degree</h5>
+            </div>
+            <div class="card-body">
+                <p>Scan the QR code on a degree to verify its authenticity.</p>
+                <button id="scanQRButton" class="btn btn-success">Start QR Scan</button>
+                <video id="qrVideo" style="display: none; width: 100%; max-width: 400px;"></video>
+                <div id="qrResult" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Admin Stats Section -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5>Admin Dashboard</h5>
+            </div>
+            <div class="card-body">
+                <button id="loadStats" class="btn btn-warning">Load Usage Stats</button>
+                <div id="statsResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3">
+        <p>&copy; 2023 ACAT Project. Built with Flask, OpenCV, and AI.</p>
+    </footer>
+
+    <script>
+        // API Base URL (Change to your Flask server)
+        const API_BASE = 'http://localhost:5000';
+
+        // Upload Form Handler (Modified: Includes Auto-Verification and Result Button)
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultDiv = document.getElementById('uploadResult');
+            const resultButton = document.getElementById('resultButton');
+            resultDiv.innerHTML = '<div class="alert alert-info">Uploading...</div>';
+            resultButton.style.display = 'none'; // Hide button initially
+
+            try {
+                // Step 1: Upload the document
+                const uploadResponse = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const uploadData = await uploadResponse.json();
+
+                if (uploadResponse.ok) {
+                    // Upload successful: Display UIK and QR
+                    let resultHTML = `
+                        <div class="alert alert-success">Document uploaded successfully!</div>
+                        <p><strong>UIK:</strong> ${uploadData.uik}</p>
+                        <p><strong>QR Code:</strong></p>
+                        <img src="data:image/png;base64,${uploadData.qr_base64}" alt="QR Code" class="img-fluid">
+                        <hr>
+                        <div class="alert alert-info">Verification complete. Click "Result" to see True or False.</div>
+                    `;
+
+                    // Step 2: Auto-Verify using the same file
+                    const verifyFormData = new FormData();
+                    verifyFormData.append('document', formData.get('document')); // Reuse the file
+
+                    try {
+                        const verifyResponse = await fetch(`${API_BASE}/verify`, {
+                            method: 'POST',
+                            body: verifyFormData
+                        });
+                        const verifyData = await verifyResponse.json();
+
+                        if (verifyResponse.ok) {
+                            // Store the True/False result for the button
+                            window.authenticityResult = verifyData.is_authentic ? 'True' : 'False';
+                            resultButton.style.display = 'inline-block'; // Show button
+                        } else {
+                            resultHTML += `<div class="alert alert-danger">Verification Error: ${verifyData.error}</div>`;
+                        }
+                    } catch (verifyError) {
+                        resultHTML += `<div class="alert alert-danger">Verification Network Error: ${verifyError.message}</div>`;
+                    }
+
+                    resultDiv.innerHTML = resultHTML;
+                } else {
+                    resultDiv.innerHTML = `<div class="alert alert-danger">Upload Error: ${uploadData.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger">Network error: ${error.message}</div>`;
+            }
+        });
+
+        // Result Button Handler (Displays True or False)
+        document.getElementById('resultButton').addEventListener('click', () => {
+            const resultDiv = document.getElementById('uploadResult');
+            if (window.authenticityResult) {
+                resultDiv.innerHTML += `<p><strong>Result:</strong> ${window.authenticityResult}</p>`;
+                document.getElementById('resultButton').style.display = 'none'; // Hide after showing
+            }
+        });
+
+        // QR Scanner Handler (New: Uses Instascan to scan QR and verify)
+        let scanner = null;
+        document.getElementById('scanQRButton').addEventListener('click', () => {
+            const video = document.getElementById('qrVideo');
+            const resultDiv = document.getElementById('qrResult');
+            video.style.display = 'block';
+            resultDiv.innerHTML = '<div class="alert alert-info">Scanning... Point camera at QR code.</div>';
+
+            if (!scanner) {
+                scanner = new Instascan.Scanner({ video: video });
+                scanner.addListener('scan', async (content) => {
+                    // Stop scanning
+                    scanner.stop();
+                    video.style.display = 'none';
+
+                    // Assume content is UIK; call verify by UIK (backend needs /verify/uik endpoint)
+                    try {
+                        const verifyResponse = await fetch(`${API_BASE}/verify/uik`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ uik: content })
+                        });
+                        const verifyData = await verifyResponse.json();
+
+                        if (verifyResponse.ok) {
+                            const authenticity = verifyData.is_authentic ? 'True' : 'False';
+                            resultDiv.innerHTML = `
+                                <div class="alert alert-success">QR Scanned: ${content}</div>
+                                <p><strong>Authenticity:</strong> ${authenticity}</p>
+                                <p><strong>Details:</strong> ${JSON.stringify(verifyData.stored_data)}</p>
+                            `;
+                        } else {
+                            resultDiv.innerHTML = `<div class="alert alert-danger">Verification Error: ${verifyData.error}</div>`;
+                        }
+                    } catch (error) {
+                        resultDiv.innerHTML = `<div class="alert alert-danger">Network error: ${error.message}</div>`;
+                    }
+                });
+            }
+
+            Instascan.Camera.getCameras().then(cameras => {
+                if (cameras.length > 0) {
+                    scanner.start(cameras[0]);
+                } else {
+                    resultDiv.innerHTML = '<div class="alert alert-danger">No cameras found.</div>';
+                }
+            }).catch(err => {
+                resultDiv.innerHTML = `<div class="alert alert-danger">Camera error: ${err}</div>`;
+            });
+        });
+
+        // Admin Stats Handler (Unchanged)
+        document.getElementById('loadStats').addEventListener('click', async () => {
+            const resultDiv = document.getElementById('statsResult');
+            resultDiv.innerHTML = '<div class="alert alert-info">Loading stats...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/stats`);
+                const data = await response.json();
+                resultDiv.innerHTML = `
+                    <div class="alert alert-info">
+                        <strong>Total Documents:</strong> ${data.total_documents}<br>
+                        <strong>Authentic:</strong> ${data.authentic_documents}<br>
+                        <strong>Fraudulent:</strong> ${data.fraudulent_documents}
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger">Network error: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
